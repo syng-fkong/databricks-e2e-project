@@ -1,0 +1,14 @@
+# bronze -> silver -> gold transformations (Spark Declarative Pipeline).
+# Source files: silver/*.py, silver/fact_reviews.sql, gold/*.py
+resources:
+  pipelines:
+    pipeline_bronze_to_gold:
+      name: pipeline_bronze_to_gold
+      catalog: ${var.catalog}
+      schema: 02_silver          # default target schema; tables override via 02_silver.* / 03_gold.*
+      serverless: true
+      channel: PREVIEW
+      photon: true
+      libraries:
+        - glob:
+            include: ../pipelines/pipeline_bronze_to_gold/transformations/**

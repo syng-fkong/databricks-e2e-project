@@ -1,0 +1,21 @@
+# EventHub -> bronze streaming ingestion (Spark Declarative Pipeline).
+# Reads the "orders" topic over the Kafka surface and writes 01_bronze.orders.
+resources:
+  pipelines:
+    pipeline_ingest_eventhub:
+      name: pipeline_ingest_eventhub
+      catalog: ${var.catalog}
+      schema: 01_bronze
+      serverless: true
+      channel: PREVIEW          # required for `from pyspark import pipelines`
+      photon: true
+      configuration:
+        eh.namespace: ${var.eh_namespace}
+        eh.name: ${var.eh_name}
+        eh.connectionString: ${var.eh_connection_string}
+        # Event Hubs has limited Kafka AdminClient support; use consumer-based
+        # offset fetching to avoid listOffsets "node assignment" timeouts.
+        spark.sql.streaming.kafka.useDeprecatedOffsetFetching: "true"
+      libraries:
+        - glob:
+            include: ../pipelines/pipeline_ingest_eventhub/transformations/**

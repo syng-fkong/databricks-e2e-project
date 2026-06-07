@@ -1,0 +1,25 @@
+[project]
+name = "databricks-e2e-project"
+version = "0.1.0"
+description = "Restaurant analytics e2e project (Lakeflow SDP pipelines + synthetic data)"
+readme = "README.md"
+# Databricks Connect / serverless do not yet support Python 3.14; pin to a
+# supported range so `uv sync` provisions a compatible interpreter.
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "azure-eventhub",
+    "faker",
+    "pandas",
+    "python-dotenv",
+    "requests",
+]
+
+[project.optional-dependencies]
+# Local development against remote serverless compute (Databricks Connect).
+#   uv sync --extra dev
+dev = [
+    "databricks-connect>=15.4",
+]
+
+[tool.uv]
+package = false

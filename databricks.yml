@@ -1,0 +1,45 @@
+# Databricks Asset Bundle for the restaurant analytics e2e project.
+# Deploy:  set -a; source .env; set +a
+#          databricks bundle deploy -t sandpit -p sandpit
+#
+# Scope (see README): this bundle manages the CODE-AUTHORED DLT pipelines
+# (EventHub ingest + bronze->gold) and syncs project source/notebooks.
+# It deliberately does NOT manage the gw_ingestion_bronze/silver managed
+# ingestion pipelines, which are configured by hand.
+bundle:
+  name: databricks-e2e-project
+
+variables:
+  catalog:
+    description: Unity Catalog catalog all pipelines write to.
+    default: fkong
+  eh_namespace:
+    description: Azure Event Hub namespace (without .servicebus.windows.net).
+    default: eh-ns-digital-sandpit
+  eh_name:
+    description: Event Hub name (Kafka topic) to consume.
+    default: orders
+  eh_connection_string:
+    description: >-
+      Event Hub connection string with LISTEN rights (databricks-read-policy).
+      Not committed; supply at deploy via BUNDLE_VAR_eh_connection_string.
+
+include:
+  - resources/*.yml
+
+# Keep deploys lean: source code and notebooks sync, bulk data/diagrams do not.
+sync:
+  exclude:
+    - ".env"
+    - "00_synthetic_data/data/**"
+    - "diagrams/**"
+    - "**/__pycache__/**"
+    - "**/*.pyc"
+
+targets:
+  sandpit:
+    default: true
+    # No `mode` on purpose: sole developer, so resources keep their exact
+    # names (no "[dev user]" prefix) and schedules are not auto-paused.
+    workspace:
+      host: https://adb-7405611527540572.12.azuredatabricks.net
